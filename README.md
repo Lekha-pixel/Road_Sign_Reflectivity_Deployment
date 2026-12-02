@@ -56,37 +56,44 @@ The training notebooks are available in the `training/` directory.
 
 ## 5. Model Evaluation and Comparison
 
-The models were evaluated using:
+The five YOLO models were evaluated using standard object detection and instance segmentation metrics.
 
-- Precision
-- Recall
-- mAP@50
-- mAP@50–95
-- Mask precision and recall
-- Mask mAP@50 and mAP@50–95
+The evaluation metrics include:
 
-A custom matched-object classification accuracy metric was also used to assess classification performance on matched ground-truth and predicted objects.
+- **Precision:** Measures the proportion of predicted detections that are correct.
+- **Recall:** Measures the proportion of actual objects successfully detected.
+- **mAP@50:** Mean Average Precision at an IoU threshold of 0.50.
+- **mAP@50–95:** Mean Average Precision averaged across IoU thresholds from 0.50 to 0.95.
 
-### Model comparison
+Both bounding box and segmentation mask metrics were considered during model evaluation.
 
-| Model | Box mAP50–95 | Mask mAP50–95 | Matched-object accuracy |
-|---|---:|---:|---:|
-| YOLO11s | 0.757 | 0.722 | 98.39% |
-| YOLO11n | 0.742 | 0.685 | 95.20% |
-| YOLO26n | 0.737 | 0.701 | 96.81% |
-| YOLOv8n | 0.7347 | 0.6829 | 91.94% |
-| YOLO26s | 0.762 | 0.710 | 97.20% |
+### Model Performance Comparison
 
-### Selected model: YOLO11s-seg Version 7
+| Model | Box Precision | Box Recall | Box mAP@50 | Box mAP@50–95 | Mask Precision | Mask Recall | Mask mAP@50 | Mask mAP@50–95 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| YOLO11s | 0.892 | 0.809 | 0.853 | 0.757 | 0.893 | 0.809 | **0.856** | **0.722** |
+| YOLO11n | 0.878 | 0.822 | 0.859 | 0.742 | 0.877 | 0.766 | 0.831 | 0.685 |
+| YOLO26n | 0.869 | 0.828 | 0.861 | 0.737 | 0.856 | 0.810 | 0.829 | 0.701 |
+| YOLOv8n | 0.8282 | 0.7655 | 0.8349 | 0.7347 | 0.8208 | 0.7587 | 0.8234 | 0.6829 |
+| YOLO26s | **0.913** | 0.799 | **0.872** | **0.762** | 0.907 | 0.790 | 0.854 | 0.710 |
 
-YOLO11s was selected for deployment based on the project's model-selection criteria:
+### Selected Model: YOLO11s-seg Version 7
 
-- Minimum matched-object accuracy: 95%.
-- Minimum mask mAP@50–95: 0.68.
+YOLO11s-seg was selected as the deployment model based on its strong overall performance, particularly in instance segmentation.
 
-YOLO11s achieved the highest matched-object accuracy (98.39%) and the highest mask mAP@50–95 (0.722) among the evaluated models.
+The selection was supported by the following results:
 
-Although YOLO26s achieved higher box mAP@50–95, YOLO11s offered stronger segmentation performance and classification results according to the project's priorities.
+- **Mask Precision: 0.893** – demonstrates strong precision in segmentation predictions.
+- **Mask Recall: 0.809** – indicates effective detection of actual road sign instances.
+- **Mask mAP@50: 0.856** – the highest among all five evaluated models.
+- **Mask mAP@50–95: 0.722** – the highest among all five evaluated models.
+- **Box mAP@50–95: 0.757** – demonstrates strong bounding box detection performance.
+
+Although YOLO26s achieved higher bounding box precision (0.913) and bounding box mAP values, YOLO11s demonstrated better segmentation performance, achieving the highest mask mAP@50 and mask mAP@50–95.
+
+Since the project focuses on road sign detection and instance segmentation, segmentation performance was given greater importance during final model selection.
+
+Therefore, **YOLO11s-seg was selected for deployment** as the most suitable model for the project's objectives.
 
 ## 6. MLOps Implementation
 
