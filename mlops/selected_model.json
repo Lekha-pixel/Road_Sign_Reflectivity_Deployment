@@ -1,0 +1,13 @@
+{
+    "model_name": "YOLO11s",
+    "run_id": "9cf2542651dd4242a3cdb9ebd2fcb6ed",
+    "matched_accuracy": 98.39,
+    "mask_map50_95": 0.722,
+    "box_map50_95": 0.757,
+    "selection_thresholds": {
+        "minimum_matched_accuracy": 95.0,
+        "minimum_mask_map50_95": 0.68
+    },
+    "registered_model_name": "RoadSightAI_YOLO11s_V7",
+    "registered_model_version": "1"
+}

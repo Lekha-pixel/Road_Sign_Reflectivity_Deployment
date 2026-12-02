@@ -1,0 +1,36 @@
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Model weights - do not upload large files
+models/*.pt
+models/*.onnx
+
+# Generated outputs
+outputs/*
+!outputs/.gitkeep
+
+# Backup files
+app_backup.py
+
+# MLflow tracking data
+mlruns/
+mlflow.db
+mlflow_artifacts/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Operating system files
+.DS_Store
+Thumbs.db

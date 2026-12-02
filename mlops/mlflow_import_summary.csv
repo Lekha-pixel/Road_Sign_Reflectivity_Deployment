@@ -1,0 +1,6 @@
+Model,Run_ID,Best_Epoch,Matched_Accuracy,Strict_Accuracy,Status
+YOLO11s,9cf2542651dd4242a3cdb9ebd2fcb6ed,77,98.39,70.52,Imported
+YOLO11n,98f0e1c4634f436f9a527c2112de519d,99,95.2,70.0,Imported
+YOLO26n,93626d5095df42e6829be22f1743b25d,82,96.81,71.05,Imported
+YOLOv8n,37a48ab2a8ef480f8b94bf2457e84b0f,90,91.94,64.96,Imported
+YOLO26s,32f1d352f17a4e17a2580492140918fa,97,97.2,71.05,Imported
