@@ -7,6 +7,8 @@ import torch
 from PIL import Image
 from ultralytics import YOLO
 
+from prometheus_client import Counter, Histogram, Gauge, start_http_server
+
 
 # --------------------------------------------------
 # 1. PAGE CONFIGURATION
@@ -26,6 +28,63 @@ st.set_page_config(
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "models" / "best.pt"
 
+# --------------------------------------------------
+#  PROMETHEUS METRICS
+# --------------------------------------------------
+
+@st.cache_resource
+def initialize_prometheus_metrics():
+
+    inference_requests = Counter(
+        "roadsight_inference_requests_total",
+        "Total number of road sign inference requests"
+    )
+
+    inference_success = Counter(
+        "roadsight_inference_success_total",
+        "Total number of successful inference requests"
+    )
+
+    inference_failures = Counter(
+        "roadsight_inference_failures_total",
+        "Total number of failed inference requests"
+    )
+
+    inference_duration = Histogram(
+        "roadsight_inference_duration_seconds",
+        "Time taken by YOLO to perform inference"
+    )
+
+    detections_total = Counter(
+        "roadsight_detections_total",
+        "Total number of road sign detections",
+        ["class_name"]
+    )
+
+    model_load_status = Gauge(
+        "roadsight_model_load_status",
+        "Model loading status: 1 for loaded, 0 for not loaded"
+    )
+
+    return (
+        inference_requests,
+        inference_success,
+        inference_failures,
+        inference_duration,
+        detections_total,
+        model_load_status
+    )
+
+
+(
+    INFERENCE_REQUESTS,
+    INFERENCE_SUCCESS,
+    INFERENCE_FAILURES,
+    INFERENCE_DURATION,
+    DETECTIONS_TOTAL,
+    MODEL_LOAD_STATUS
+) = initialize_prometheus_metrics()
+
 
 # --------------------------------------------------
 # 3. LOAD MODEL
@@ -33,7 +92,26 @@ MODEL_PATH = BASE_DIR / "models" / "best.pt"
 
 @st.cache_resource
 def load_model():
-    return YOLO(str(MODEL_PATH))
+    try:
+        model = YOLO(str(MODEL_PATH))
+        MODEL_LOAD_STATUS.set(1)
+        return model
+
+    except Exception:
+        MODEL_LOAD_STATUS.set(0)
+        raise
+
+# --------------------------------------------------
+#  PROMETHEUS METRICS SERVER
+# --------------------------------------------------
+
+@st.cache_resource
+def start_metrics_server():
+    start_http_server(8000)
+    return True
+
+
+start_metrics_server()
 
 
 # --------------------------------------------------
@@ -130,7 +208,7 @@ with st.sidebar:
 
     st.divider()
 
-    
+
 
 st.divider()
 
@@ -187,7 +265,9 @@ if uploaded_file is not None:
 
     if st.button("Detect Road Signs", type="primary"):
 
+        INFERENCE_REQUESTS.inc()
         if not MODEL_PATH.exists():
+            INFERENCE_FAILURES.inc()
             st.error("Model weights not found. Check models/best.pt.")
             st.stop()
 
@@ -198,19 +278,23 @@ if uploaded_file is not None:
 
                 device = 0 if torch.cuda.is_available() else "cpu"
 
-                results = model.predict(
-                    source=image,
-                    imgsz=640,
-                    conf=0.50,
-                    iou=0.7,
-                    device=device,
-                    retina_masks=True,
-                    verbose=False
-                )
+                with INFERENCE_DURATION.time():
+                    results = model.predict(
+                        source=image,
+                        imgsz=640,
+                        conf=0.50,
+                        iou=0.7,
+                        device=device,
+                        retina_masks=True,
+                        verbose=False
+                    )
 
                 result = results[0]
 
+                INFERENCE_SUCCESS.inc()
+
         except Exception as e:
+            INFERENCE_FAILURES.inc()
             st.error("An error occurred during road sign detection.")
             st.caption(f"Error details: {e}")
             st.stop()
@@ -267,11 +351,12 @@ if uploaded_file is not None:
 
                 if class_name in class_counts:
                     class_counts[class_name] += 1
+                    DETECTIONS_TOTAL.labels(class_name=class_name).inc()
 
-                detection_records.append({
+                    detection_records.append({
                     "Class": class_name,
                     "Confidence": f"{confidence * 100:.2f}%"
-                })
+                    })
 
         total_detections = sum(class_counts.values())
 

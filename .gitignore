@@ -34,3 +34,16 @@ mlflow_artifacts/
 # Operating system files
 .DS_Store
 Thumbs.db
+.venv-monitoring/
+monitoring/reports/
+
+# MLflow virtual environment
+.venv-mlflow/
+
+# Local deployment and recovery backups
+deployment_backups/
+mlops_backup_before_recovery/
+mlflow_recovery_staging/
+
+# Pytest cache
+.pytest_cache/
