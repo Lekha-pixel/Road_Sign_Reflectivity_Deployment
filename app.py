@@ -1,6 +1,7 @@
 
 from pathlib import Path
 import io
+import os
 
 import streamlit as st
 import torch
@@ -26,7 +27,7 @@ st.set_page_config(
 # --------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "models" / "best.pt"
+MODEL_PATH = Path(os.environ.get("ROAD_SIGN_MODEL_PATH", str(BASE_DIR / "models" / "best.pt"))).expanduser()
 
 # --------------------------------------------------
 #  PROMETHEUS METRICS
@@ -107,7 +108,7 @@ def load_model():
 
 @st.cache_resource
 def start_metrics_server():
-    start_http_server(8000)
+    start_http_server(int(os.environ.get("ROAD_SIGN_METRICS_PORT", "8000")))
     return True
 
 
@@ -268,7 +269,7 @@ if uploaded_file is not None:
         INFERENCE_REQUESTS.inc()
         if not MODEL_PATH.exists():
             INFERENCE_FAILURES.inc()
-            st.error("Model weights not found. Check models/best.pt.")
+            st.error(f"Model weights not found: {MODEL_PATH}")
             st.stop()
 
         try:
