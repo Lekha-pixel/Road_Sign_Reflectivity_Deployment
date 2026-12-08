@@ -429,3 +429,8 @@ The application also exposes its Prometheus metrics endpoint at:
 **Monitoring:** Prometheus, Grafana, Alertmanager, Evidently
 
 **Deployment Approach:** Local deployment and validation
+## Local CI/CD Release Validation
+
+After a successful CI run on the main branch, the local release watcher
+can prepare and validate a detached release candidate before production
+promotion. Production promotion requires a separate, explicit execution step.
